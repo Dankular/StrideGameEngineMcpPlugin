@@ -17,5 +17,8 @@
   <ItemGroup>
     <Compile Remove="StrideMcpServer\**\*.cs" />
     <Compile Remove="StrideMcpBootstrap\**\*.cs" />
+    <!-- Runtime scripts are copied into the game project, not compiled into the editor plugin. -->
+    <Compile Remove="GameScripts\**\*.cs" />
+    <EmbeddedResource Include="GameScripts\*.cs" LogicalName="McpScripts.%(Filename).cs" />
   </ItemGroup>
 </Project>

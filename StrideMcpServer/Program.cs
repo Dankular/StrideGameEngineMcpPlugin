@@ -8,7 +8,8 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddSingleton<StrideBridgeClient>();
 builder.Services.AddMcpServer()
     .WithStdioServerTransport()
-    .WithTools<StrideTools>();
+    .WithTools<StrideTools>()
+    .WithTools<StrideEditorTools>();
 
 builder.Logging.AddConsole(options =>
 {

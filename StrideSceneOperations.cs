@@ -18,7 +18,7 @@ using Stride.Engine;
 
 namespace StrideMcpPlugin.Editor;
 
-internal static class StrideSceneOperations
+internal static partial class StrideSceneOperations
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -226,7 +226,7 @@ internal static class StrideSceneOperations
         if (property.SetMethod?.IsPublic != true || property.GetIndexParameters().Length != 0)
             throw new InvalidOperationException($"Property '{propertyName}' is not publicly writable.");
 
-        object convertedValue = ConvertValue(value, property.PropertyType);
+        object? convertedValue = StrideValues.Convert(editor.Session, value, property.PropertyType);
         using (var transaction = editor.UndoRedoService.CreateTransaction())
         {
             var node = GetNodeContainer(editor).GetNode(component)
@@ -262,6 +262,27 @@ internal static class StrideSceneOperations
         }
 
         return new { removed = true, entity = entity.Name, component = component.GetType().FullName };
+    }
+
+    public static object DeleteEntity(string entityName)
+    {
+        SceneEditorViewModel editor = GetOpenSceneEditor();
+        EntityViewModel entity = FindEntity(editor, entityName);
+        string name = entity.Name;
+        string[] children = EnumerateEntities(entity).Select(child => child.Name).ToArray();
+
+        // Mirrors Game Studio's own delete command, so child entities and references are handled.
+        using (var transaction = editor.UndoRedoService.CreateTransaction())
+        {
+            editor.ClearSelection();
+            editor.Asset.AssetHierarchyPropertyGraph.DeleteParts(
+                new[] { editor.Asset.Asset.Hierarchy.Parts[entity.AssetSideEntity.Id] }, out HashSet<Tuple<Guid, Guid>> deletedPartsMapping);
+            editor.UndoRedoService.PushOperation(
+                new DeletedPartsTrackingOperation<EntityDesign, Entity>(editor.Asset, deletedPartsMapping));
+            editor.UndoRedoService.SetName(transaction, $"Delete entity '{name}'");
+        }
+
+        return new { deleted = true, entity = name, deletedChildren = children };
     }
 
     private static SceneEditorViewModel GetOpenSceneEditor()
@@ -350,7 +371,7 @@ internal static class StrideSceneOperations
             ?? throw new InvalidOperationException("Stride's asset node container is unavailable.");
     }
 
-    private static void UpdateNodeProperty(Stride.Core.Quantum.IObjectNode node, string propertyName, object value)
+    private static void UpdateNodeProperty(Stride.Core.Quantum.IObjectNode node, string propertyName, object? value)
     {
         var memberNode = node[propertyName]
             ?? throw new InvalidOperationException($"Stride's property node '{propertyName}' is unavailable.");
@@ -419,66 +440,6 @@ internal static class StrideSceneOperations
             _ => throw new InvalidOperationException(
                 $"Component name '{typeName}' is ambiguous. Specify its fully-qualified type name.")
         };
-    }
-
-    private static object ConvertValue(JsonElement value, Type targetType)
-    {
-        Type effectiveType = Nullable.GetUnderlyingType(targetType) ?? targetType;
-        try
-        {
-            if (effectiveType == typeof(Vector3))
-                return new Vector3(
-                    ReadFloat(value, "x", 0),
-                    ReadFloat(value, "y", 1),
-                    ReadFloat(value, "z", 2));
-            if (effectiveType == typeof(Quaternion))
-                return new Quaternion(
-                    ReadFloat(value, "x", 0),
-                    ReadFloat(value, "y", 1),
-                    ReadFloat(value, "z", 2),
-                    ReadFloat(value, "w", 3));
-            if (effectiveType.IsEnum)
-            {
-                return value.ValueKind == JsonValueKind.String
-                    ? Enum.Parse(effectiveType, value.GetString()!, ignoreCase: true)
-                    : Enum.ToObject(effectiveType, value.GetInt32());
-            }
-
-            return JsonSerializer.Deserialize(value.GetRawText(), targetType, JsonOptions)
-                ?? throw new InvalidDataException($"Cannot assign null to '{targetType.FullName}'.");
-        }
-        catch (Exception exception) when (
-            exception is JsonException or FormatException or InvalidOperationException or OverflowException)
-        {
-            throw new InvalidDataException(
-                $"Value {value.GetRawText()} cannot be converted to '{targetType.FullName}'. " +
-                "Stride Vector3 values use {\"x\": number, \"y\": number, \"z\": number}; quaternions also require \"w\".",
-                exception);
-        }
-    }
-
-    private static float ReadFloat(JsonElement element, string propertyName, int arrayIndex)
-    {
-        JsonElement value;
-        if (element.ValueKind == JsonValueKind.Array)
-        {
-            if (element.GetArrayLength() <= arrayIndex)
-                throw new InvalidDataException($"A vector value must have at least {arrayIndex + 1} elements.");
-            value = element[arrayIndex];
-        }
-        else if (element.ValueKind == JsonValueKind.Object &&
-                 element.TryGetProperty(propertyName, out JsonElement namedValue))
-        {
-            value = namedValue;
-        }
-        else
-        {
-            throw new InvalidDataException($"A vector value needs a '{propertyName}' property or array element.");
-        }
-
-        if (!value.TryGetSingle(out float result) || !float.IsFinite(result))
-            throw new InvalidDataException($"Vector coordinate '{propertyName}' must be a finite number.");
-        return result;
     }
 
     private static object Vector(Vector3 value) => new { x = value.X, y = value.Y, z = value.Z };

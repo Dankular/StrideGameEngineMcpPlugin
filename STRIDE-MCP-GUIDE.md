@@ -35,6 +35,28 @@ over searching the plugin source or asking the user to write C#.
 | Add a component | `add_component` | Exact `entityName`; `componentType` must resolve to a loaded concrete `EntityComponent` with a public parameterless constructor. Use its fully qualified name if ambiguous. |
 | Change a component property | `set_component_property` | Exact entity, component type, public writable `propertyName`, and JSON `value`. |
 | Remove a component | `remove_component` | Exact entity and component type. `TransformComponent` is required and cannot be removed. |
+| Delete an entity | `delete_entity` | Exact entity name. Children are deleted too. |
+| Save | `save_scene` | Saves every unsaved change in the session. |
+| Create a material | `create_material` | Name; optional folder and diffuse texture URL. |
+| Texture a material | `assign_texture` | URLs from `list_assets`; replaces the chosen slot. |
+| Imports a texture, model, sound or other file. | `import_asset` | File path; optional folder. |
+| Reads or sets asset properties. | `get_asset_properties / set_asset_property` | URL; member path and value. |
+| Puts a material on a model asset or one entity. | `set_model_material / set_entity_material` | Model URL or entity, slot, material URL. |
+| Reads component property values. | `get_component_properties` | Entity and component type. |
+| Moves, renames, copies or deletes assets. | `move_asset / duplicate_asset / delete_asset` | URL. Delete refuses assets still in use. |
+| Lists references in both directions. | `get_asset_dependencies` | URL. |
+| Creates a scene; opens an asset editor. | `create_scene / open_asset` | Name or URL. |
+| Re-parents or copies an entity with its children. | `set_entity_parent / duplicate_entity` | Entity names. |
+| Makes and places prefabs. | `create_prefab / instantiate_prefab` | Entity name or prefab URL. |
+| Steps through editor history. | `undo / redo` | None. |
+| Reads recent editor and game log messages. | `read_logs` | Optional limit and level. |
+| Returns an image of the Game Studio window. | `capture_screenshot` | None. |
+| Starts and stops the last built game. | `run_game / stop_game` | Optional configuration. |
+| Lists creatable types and their members. | `list_types` | Base type. |
+| Edits nested values, lists and dictionaries, such as particle emitters and animations. | `set_value / add_item / remove_item` | Asset URL or entity and component; member path. |
+| Creates a primitive model asset. | `create_procedural_model` | Shape and name. |
+| Places many prefab instances, seeded random. | `scatter_prefab` | Prefab URL, count, area. |
+| Add animation playback or IK | `add_game_script` | Then `build_game` and `add_component`. |
 | Build the game | `build_game` | `configuration`: `Debug` (default) or `Release`; builds the current project's selected `.csproj`. |
 | Run advanced editor automation | `execute_script` | C# string `script`; use only when dedicated tools cannot accomplish the requested task. |
 
@@ -53,8 +75,8 @@ over searching the plugin source or asking the user to write C#.
 6. JSON vectors use `{"x": 0, "y": 0, "z": 0}`. Quaternion properties use
    `{"x": 0, "y": 0, "z": 0, "w": 1}`.
 7. Scene changes are undoable in Stride where supported, but remain unsaved
-   until the user saves the scene in Game Studio. There is no dedicated
-   `delete_entity`, asset-creation, game-run, or scene-save tool.
+   until `save_scene` or a save in Game Studio. To assign an asset to a
+   component property, pass `{"asset": "url"}` as the value.
 
 Every dedicated scene mutation displays its operation details in Game Studio
 and requires the user to approve it. Do not claim that an operation succeeded
@@ -66,8 +88,7 @@ Before calling `build_game`, identify the active project and requested
 configuration. The tool shows the selected `.csproj` and configuration in
 Game Studio and requires approval. It returns the exit code and compiler
 output; report build failures clearly. The build does not save the open scene:
-ask the user to save in Game Studio first if the build must include scene
-changes. Builds time out after ten minutes.
+call `save_scene` first if the build must include unsaved changes. Builds time out after ten minutes.
 
 ## C# script safety
 

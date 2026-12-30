@@ -10,6 +10,17 @@ with AI clients over standard input/output (stdio). A .NET startup hook loads
 the editor plugin into Game Studio so it can be used with different projects
 without adding a reference to each game.
 
+## Features added in this fork
+
+- **Assets:** import textures, models and other files; create materials and assign texture maps; read and set asset properties; move, rename, duplicate and delete; dependency listing.
+- **Scenes:** create and open scenes; delete, duplicate and re-parent entities; prefabs; seeded prefab scattering; primitive models; undo, redo and save.
+- **Components:** read property values; assign assets with `{"asset": "url"}`; edit nested lists and dictionaries, including particle emitters and animation clips.
+- **Runtime:** animation play, cross-fade and layering, and two-bone inverse kinematics, as scripts added to your game.
+- **Feedback:** editor and game logs, window screenshots, start and stop the game.
+
+**Status:** both projects compile, every MCP tool has been called against a fake editor, and the
+property-graph path editing and IK maths are tested headlessly. Nothing has been run inside Game Studio yet.
+
 ## MCP capabilities
 
 The `stride` MCP server exposes the following tools:
@@ -26,6 +37,28 @@ The `stride` MCP server exposes the following tools:
 | `add_component` | Adds a Stride component to an entity. | Component type must be loaded, concrete, and have a public parameterless constructor. Use a fully-qualified name if ambiguous. |
 | `set_component_property` | Changes a public writable component property. | Entity, component type, property name, and a JSON value. Vectors use `{ "x": 0, "y": 0, "z": 0 }`; quaternions also need `w`. |
 | `remove_component` | Removes a component from an entity. | Entity and component type. The required `TransformComponent` cannot be removed. |
+| `delete_entity` | Deletes an entity and all of its children. | Entity name. |
+| `save_scene` | Saves all unsaved changes in the Game Studio session. | None. |
+| `create_material` | Creates a material asset. | Name; optional folder and diffuse texture URL. |
+| `assign_texture` | Assigns a texture asset to a material slot. | Material URL, texture URL, slot: diffuse, normal, glossiness, metalness or emissive. |
+| `import_asset` | Imports a texture, model, sound or other file. | File path; optional folder. |
+| `get_asset_properties / set_asset_property` | Reads or sets asset properties. | URL; member path and value. |
+| `set_model_material / set_entity_material` | Puts a material on a model asset or one entity. | Model URL or entity, slot, material URL. |
+| `get_component_properties` | Reads component property values. | Entity and component type. |
+| `move_asset / duplicate_asset / delete_asset` | Moves, renames, copies or deletes assets. | URL. Delete refuses assets still in use. |
+| `get_asset_dependencies` | Lists references in both directions. | URL. |
+| `create_scene / open_asset` | Creates a scene; opens an asset editor. | Name or URL. |
+| `set_entity_parent / duplicate_entity` | Re-parents or copies an entity with its children. | Entity names. |
+| `create_prefab / instantiate_prefab` | Makes and places prefabs. | Entity name or prefab URL. |
+| `undo / redo` | Steps through editor history. | None. |
+| `read_logs` | Reads recent editor and game log messages. | Optional limit and level. |
+| `capture_screenshot` | Returns an image of the Game Studio window. | None. |
+| `run_game / stop_game` | Starts and stops the last built game. | Optional configuration. |
+| `list_types` | Lists creatable types and their members. | Base type. |
+| `set_value / add_item / remove_item` | Edits nested values, lists and dictionaries, such as particle emitters and animations. | Asset URL or entity and component; member path. |
+| `create_procedural_model` | Creates a primitive model asset. | Shape and name. |
+| `scatter_prefab` | Places many prefab instances, seeded random. | Prefab URL, count, area. |
+| `add_game_script` | Writes the animation player or two-bone IK script into the game project. | Script name. Build the game, then `add_component`. |
 | `build_game` | Runs `dotnet build` for the current Stride project. | `configuration`: `Debug` or `Release` (default `Debug`). Returns exit code and build output; times out after 10 minutes. |
 | `execute_script` | Compiles and runs C# inside Game Studio with access to `Session`. | C# `script` up to 128 KiB. Arbitrary code; see security warning below. |
 
@@ -38,9 +71,9 @@ Open and focus the intended scene in Game Studio, call `list_scene_entities`,
 then inspect the target with `list_entity_components` before changing a
 component. Each scene change requires approval in Game Studio and uses Stride's
 undo/redo transactions where supported. Verify changes by listing the scene
-again. Scene changes remain unsaved until saved in Game Studio.
+again. Changes remain unsaved until `save_scene` or a save in Game Studio.
 
-To include scene changes in a build, save the scene manually first. Then call
+To include changes in a build, call `save_scene` first. Then call
 `build_game` and approve the selected project/configuration in Game Studio.
 The build does not save the scene automatically.
 
@@ -59,10 +92,9 @@ automatically. Restart OpenCode after changing its configuration.
 The editor bridge listens only on `127.0.0.1:9877`. The port differs from the
 common Blender MCP port so both integrations can run at the same time.
 
-Scene asset edits remain in Game Studio's unsaved state until saved there.
-Save the scene in Game Studio before building if the build must include those
-changes. There is no dedicated delete-entity, asset-creation, scene-save, or
-game-run tool yet.
+Asset edits remain unsaved until `save_scene` or a save in Game Studio.
+Save before building if the build must include those changes. To assign an asset to a component property, pass `{"asset": "url"}` as the
+value. These tools have been compiled but not yet exercised inside Game Studio.
 
 ## Build
 

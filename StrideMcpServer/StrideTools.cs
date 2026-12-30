@@ -137,7 +137,7 @@ public sealed class StrideTools(StrideBridgeClient bridge)
         [Description("Exact entity name in the focused scene.")] string entityName,
         [Description("Component short or fully qualified type name.")] string componentType,
         [Description("Public writable property name.")] string propertyName,
-        [Description("JSON value to convert to the property's type.")] JsonElement value,
+        [Description("JSON value to convert to the property type. Reference an asset with {\"asset\":\"url\"}.")] JsonElement value,
         CancellationToken cancellationToken = default)
     {
         JsonElement result = await bridge.SendAsync(
@@ -169,6 +169,44 @@ public sealed class StrideTools(StrideBridgeClient bridge)
             "build_game",
             new { configuration },
             cancellationToken);
+        return JsonSerializer.Serialize(result);
+    }
+
+    [McpServerTool, Description("Delete an entity and all of its children from the open scene. Game Studio asks for approval.")]
+    public async Task<string> DeleteEntity(
+        [Description("Exact entity name.")] string entityName,
+        CancellationToken cancellationToken = default)
+    {
+        JsonElement result = await bridge.SendAsync("delete_entity", new { entityName }, cancellationToken);
+        return JsonSerializer.Serialize(result);
+    }
+
+    [McpServerTool, Description("Save every unsaved change in the Game Studio session, including the scene and assets. Game Studio asks for approval.")]
+    public async Task<string> SaveScene(CancellationToken cancellationToken = default)
+    {
+        JsonElement result = await bridge.SendAsync("save_scene", new { }, cancellationToken);
+        return JsonSerializer.Serialize(result);
+    }
+
+    [McpServerTool, Description("Create a material asset in the current project. Game Studio asks for approval.")]
+    public async Task<string> CreateMaterial(
+        [Description("Material asset name.")] string name,
+        [Description("Optional asset folder, such as Materials/Characters.")] string? folder = null,
+        [Description("Optional URL of an existing texture asset for the diffuse map.")] string? diffuseTexture = null,
+        CancellationToken cancellationToken = default)
+    {
+        JsonElement result = await bridge.SendAsync("create_material", new { name, folder, diffuseTexture }, cancellationToken);
+        return JsonSerializer.Serialize(result);
+    }
+
+    [McpServerTool, Description("Assign an existing texture asset to a material slot, replacing that slot. Game Studio asks for approval.")]
+    public async Task<string> AssignTexture(
+        [Description("Material asset URL as returned by list_assets.")] string materialUrl,
+        [Description("Texture asset URL as returned by list_assets.")] string textureUrl,
+        [Description("diffuse, normal, glossiness, metalness, or emissive.")] string slot = "diffuse",
+        CancellationToken cancellationToken = default)
+    {
+        JsonElement result = await bridge.SendAsync("assign_texture", new { materialUrl, textureUrl, slot }, cancellationToken);
         return JsonSerializer.Serialize(result);
     }
 }
