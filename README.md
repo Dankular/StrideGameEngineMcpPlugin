@@ -25,7 +25,7 @@ have not been rerun on it.
 - **Runtime:** animation play, cross-fade and layering, as scripts added to your game.
 - **Rigging and keyframes:** two-bone IK, chain IK (no joint limits), look-at with an angle limit, and keyframes for entities, bones and morph targets. These are game scripts, not a Sequencer or Control Rig editor: add the script, then set its properties (`set_value`). Keys are JSON, for example `[{"time":0,"bone":"Head","rotation":[0,0,0]},{"time":1,"bone":"Head","rotation":[0,45,0]}]`.
 - **UI:** create UI pages, then list, add, edit and remove elements.
-- **Physics:** box, sphere and capsule Bepu colliders on entities, and kinematic hit boxes that follow bones (not a ragdoll). The game project needs `Stride.BepuPhysics`.
+- **Physics:** box, sphere and capsule Bepu colliders on entities, kinematic hit boxes that follow bones (`McpBoneCollider` script), and a jointed ragdoll (`McpRagdoll` script: set `Bones`, then `Active`). The game project needs `Stride.BepuPhysics`.
 - **Feedback:** editor and game logs, window screenshots, start and stop the game.
 
 **Status:** both projects compile, every MCP tool has been called against a fake editor, and the
@@ -71,7 +71,7 @@ The `stride` MCP server exposes the following tools:
 | `create_ui_page`, `list_ui_elements` | Creates a UI page from an element tree, or lists one. | Element spec: `type`, `name`, `properties`, `children`. |
 | `add_ui_element`, `set_ui_element`, `remove_ui_element` | Edits a UI page. | Element names; show the page with a `UIComponent`. |
 | `add_collider`, `add_bone_collider` | Adds a Bepu collider to an entity or a bone. | `box`, `sphere` or `capsule`. |
-| `add_game_script` | Writes an animation, IK, look-at or keyframe script into the game project. | Script name. Build the game, then `add_component`. |
+| `add_game_script` | Writes an animation, IK, look-at, keyframe, bone collider or ragdoll script into the game project. | Script name. Build the game, then `add_component`. |
 | `build_game` | Runs `dotnet build` for the current Stride project. | `configuration`: `Debug` or `Release` (default `Debug`). Returns exit code and build output; times out after 10 minutes. |
 | `execute_script` | Compiles and runs C# inside Game Studio with access to `Session`. | C# `script` up to 128 KiB. Arbitrary code; see security warning below. |
 

@@ -98,7 +98,7 @@ public sealed class StrideEditorTools(StrideBridgeClient bridge)
         CancellationToken cancellationToken = default) =>
         SendAsync("add_collider", new { entityName, shape, x, y, z, body }, cancellationToken);
 
-    [McpServerTool, Description("Add a kinematic hit box that follows a bone (not a ragdoll). Game Studio asks for approval.")]
+    [McpServerTool, Description("Add a kinematic hit box that follows a bone. First add_game_script McpBoneCollider and build_game. Game Studio asks for approval.")]
     public Task<string> AddBoneCollider(
         [Description("Entity with the skinned model.")] string targetEntity,
         [Description("Bone name from get_model_info.")] string boneName,
@@ -302,7 +302,7 @@ public sealed class StrideEditorTools(StrideBridgeClient bridge)
 
     [McpServerTool, Description("Write a runtime script into the game project: McpAnimationPlayer (play, cross-fade and layer animation clips) or McpTwoBoneIk (arm or leg inverse kinematics). Build the game afterwards, then add it as a component. Game Studio asks for approval.")]
     public Task<string> AddGameScript(
-        [Description("McpAnimationPlayer, McpTwoBoneIk, McpChainIk, McpLookAt or McpKeyframeAnimator.")] string script,
+        [Description("McpAnimationPlayer, McpTwoBoneIk, McpChainIk, McpLookAt, McpKeyframeAnimator, McpBoneCollider or McpRagdoll.")] string script,
         CancellationToken cancellationToken = default) =>
         SendAsync("add_game_script", new { script }, cancellationToken);
 

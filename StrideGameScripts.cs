@@ -10,7 +10,7 @@ namespace StrideMcpPlugin.Editor;
 /// <summary>Writes the runtime scripts shipped with the plugin into the game project.</summary>
 internal static class StrideGameScripts
 {
-    private static readonly string[] Names = { "McpAnimationPlayer", "McpTwoBoneIk", "McpChainIk", "McpLookAt", "McpKeyframeAnimator" };
+    private static readonly string[] Names = { "McpAnimationPlayer", "McpTwoBoneIk", "McpChainIk", "McpLookAt", "McpKeyframeAnimator", "McpBoneCollider", "McpRagdoll" };
 
     public static object Install(string projectFile, string script)
     {

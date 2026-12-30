@@ -44,10 +44,16 @@ internal static partial class StrideSceneOperations
         var model = (ModelComponent)FindComponent(target, nameof(ModelComponent));
         bool? preserved = CheckBone(session, model, boneName);
 
+        // A body ignores ModelNodeLinkComponent, so the game needs the follow script.
+        Type followType = ResolveComponentType("McpScripts.McpBoneCollider");
+        var follow = (EntityComponent)Activator.CreateInstance(followType)!;
+        followType.GetProperty("Model")!.SetValue(follow, model);
+        followType.GetProperty("Bone")!.SetValue(follow, boneName);
+        followType.GetProperty("Offset")!.SetValue(follow, offset);
+
         var hitbox = new Entity($"{target.Name}_{boneName}_collider");
-        hitbox.Transform.Position = offset;
-        hitbox.Add(new ModelNodeLinkComponent { Target = model, NodeName = boneName });
         hitbox.Add(Collidable(shape, size, "kinematic"));
+        hitbox.Add(follow);
         var design = new EntityDesign(hitbox);
         var parts = new AssetPartCollection<EntityDesign, Entity> { design };
 
