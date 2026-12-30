@@ -17,6 +17,7 @@ public class McpKeyframeAnimator : SyncScript
     public string Keys { get; set; } = "[]";
     public bool Loop { get; set; } = true;
     public float Speed { get; set; } = 1f;
+    public bool Playing { get; set; } = true;
 
     private Timeline timeline;
     private SkeletonUpdater skeleton;
@@ -37,6 +38,8 @@ public class McpKeyframeAnimator : SyncScript
 
     public override void Update()
     {
+        if (!Playing)
+            return;
         time += (float)Game.UpdateTime.Elapsed.TotalSeconds * Speed;
         float at = Loop && timeline.Duration > 0 ? time % timeline.Duration : time;
         foreach (var track in timeline.Tracks)
