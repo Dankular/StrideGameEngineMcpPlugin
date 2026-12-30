@@ -376,6 +376,15 @@ public sealed class McpEditorPlugin : AssetsPlugin
                 return StrideAssetOperations.Undo(session, redo: true);
             case "get_component_properties":
                 return StrideSceneOperations.GetComponentProperties(GetRequiredString(request.Arguments, "entityName"), GetRequiredString(request.Arguments, "componentType"));
+            case "get_model_info":
+                return StrideSceneOperations.GetModelInfo(session, GetRequiredString(request.Arguments, "modelUrl"));
+            case "set_morph_weights":
+                return StrideSceneOperations.SetMorphWeights(session, GetRequiredString(request.Arguments, "entityName"),
+                    request.Arguments.TryGetProperty("weights", out var weightsValue) ? weightsValue : default);
+            case "attach_to_bone":
+                return StrideSceneOperations.AttachToBone(session, GetRequiredString(request.Arguments, "entityName"), GetRequiredString(request.Arguments, "targetEntity"), GetRequiredString(request.Arguments, "boneName"));
+            case "find_entities":
+                return StrideSceneOperations.FindEntities(GetOptionalString(request.Arguments, "nameContains"), GetOptionalString(request.Arguments, "componentType"));
             case "set_entity_material":
                 return StrideSceneOperations.SetEntityMaterial(session, GetRequiredString(request.Arguments, "entityName"), (int)(GetOptionalFloat(request.Arguments, "index") ?? 0), GetOptionalString(request.Arguments, "materialUrl"));
             case "set_entity_parent":
@@ -417,7 +426,7 @@ public sealed class McpEditorPlugin : AssetsPlugin
         operation is "create_entity" or "rename_entity" or "set_entity_transform" or
             "add_component" or "set_component_property" or "remove_component" or
             "set_value" or "add_item" or "remove_item" or "create_procedural_model" or "scatter_prefab" or
-            "delete_entity" or "create_material" or "assign_texture" or
+            "delete_entity" or "create_material" or "assign_texture" or "set_morph_weights" or "attach_to_bone" or
             "import_asset" or "set_asset_property" or "set_model_material" or "move_asset" or "duplicate_asset" or "create_scene" or "undo" or "redo" or "set_entity_material" or "set_entity_parent" or "duplicate_entity" or "create_prefab" or "instantiate_prefab" or "capture_screenshot";
 
     private static string DescribeSceneChange(BridgeRequest request)

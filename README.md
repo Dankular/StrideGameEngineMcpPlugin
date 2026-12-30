@@ -21,6 +21,7 @@ have not been rerun on it.
 - **Assets:** import textures, models and other files; create materials and assign texture maps; read and set asset properties; move, rename, duplicate and delete; dependency listing.
 - **Scenes:** create and open scenes; delete, duplicate and re-parent entities; prefabs; seeded prefab scattering; primitive models; undo, redo and save.
 - **Components:** read property values; assign assets with `{"asset": "url"}`; edit nested lists and dictionaries, including particle emitters and animation clips.
+- **Characters:** model info (material slots, morph targets, bones), morph target weights, attaching entities to bones, and finding entities by name or component.
 - **Runtime:** animation play, cross-fade and layering, and two-bone inverse kinematics, as scripts added to your game.
 - **Feedback:** editor and game logs, window screenshots, start and stop the game.
 

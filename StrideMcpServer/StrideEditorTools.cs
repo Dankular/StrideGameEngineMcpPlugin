@@ -50,6 +50,34 @@ public sealed class StrideEditorTools(StrideBridgeClient bridge)
         CancellationToken cancellationToken = default) =>
         SendAsync("get_component_properties", new { entityName, componentType }, cancellationToken);
 
+    [McpServerTool, Description("List a model asset's material slots, morph targets (blend shapes) and skeleton bones.")]
+    public Task<string> GetModelInfo(
+        [Description("Model asset URL.")] string modelUrl,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("get_model_info", new { modelUrl }, cancellationToken);
+
+    [McpServerTool, Description("Set authored morph target weights on an entity's ModelComponent. Game Studio asks for approval.")]
+    public Task<string> SetMorphWeights(
+        [Description("Exact entity name.")] string entityName,
+        [Description("Object of morph target name to weight, such as {\"jawOpen\":0.5}.")] JsonElement weights,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("set_morph_weights", new { entityName, weights }, cancellationToken);
+
+    [McpServerTool, Description("Make an entity follow a bone of another entity's model, such as hair on a head. Game Studio asks for approval.")]
+    public Task<string> AttachToBone(
+        [Description("Entity to attach.")] string entityName,
+        [Description("Entity with the skinned model.")] string targetEntity,
+        [Description("Bone name from get_model_info.")] string boneName,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("attach_to_bone", new { entityName, targetEntity, boneName }, cancellationToken);
+
+    [McpServerTool, Description("Find entities in the open scene by name fragment and/or component type.")]
+    public Task<string> FindEntities(
+        [Description("Part of the entity name.")] string? nameContains = null,
+        [Description("Component type name, such as ModelComponent.")] string? componentType = null,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("find_entities", new { nameContains, componentType }, cancellationToken);
+
     [McpServerTool, Description("Move or rename an asset. Game Studio asks for approval.")]
     public Task<string> MoveAsset(
         [Description("Asset URL as returned by list_assets.")] string url,
