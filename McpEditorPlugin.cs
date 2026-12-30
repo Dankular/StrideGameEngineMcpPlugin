@@ -12,7 +12,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Stride.Core;
 using Stride.Core.Assets.Editor.Services;
-using Stride.Core.Assets.Editor.ViewModel;
+using Stride.Core.Assets.Editor.ViewModels;
+using Stride.Core.Assets.Presentation.ViewModels;
 using Stride.Core.Diagnostics;
 using Stride.Core.Reflection;
 
@@ -30,14 +31,17 @@ public sealed class McpEditorPlugin : AssetsPlugin
     private SessionViewModel? _session;
     private ILogger? _logger;
 
-    public override void InitializePlugin(ILogger logger)
+    public override void Initialize(IEditorPluginContext context)
     {
-        _logger = logger;
-        Log("InitializePlugin called.");
+        base.Initialize(context);
+        _logger = context.Logger;
+        Log("Initialize called.");
     }
 
-    public override void InitializeSession(SessionViewModel session)
+    public override void InitializeSession(ISessionPluginContext context)
     {
+        var session = (SessionViewModel)context.Session;
+        context.OnClose(Close);
         _session = session;
         StrideEditorFeedback.StartCapture();
         _shutdown = new CancellationTokenSource();
@@ -467,11 +471,7 @@ public sealed class McpEditorPlugin : AssetsPlugin
         return value;
     }
 
-    public override void RegisterPrimitiveTypes(System.Collections.Generic.ICollection<Type> primitiveTypes)
-    {
-    }
-
-    protected override void SessionDisposed(SessionViewModel session)
+    private void Close()
     {
         _session = null;
         StrideEditorFeedback.Shutdown();
@@ -526,7 +526,9 @@ public static class McpPluginEntry
         Log($"El plugin assembly fue cargado en el contexto: {AssemblyLoadContext.GetLoadContext(pluginTypesAssembly)?.Name ?? "Default"}");
         Log($"AssetsPlugin.RegisteredPlugins count: {AssetsPlugin.RegisteredPlugins.Count}");
         AssemblyRegistry.Register(pluginTypesAssembly, AssemblyCommonCategories.Assets);
-        AssetsPlugin.RegisterPlugin(typeof(McpEditorPlugin));
+        // Registering the assembly can already have discovered the plugin; registering it twice throws.
+        if (!AssetsPlugin.RegisteredPlugins.Any(plugin => plugin is McpEditorPlugin))
+            AssetsPlugin.RegisterPlugin(typeof(McpEditorPlugin));
         Log($"Tras RegisterPlugin: RegisteredPlugins count = {AssetsPlugin.RegisteredPlugins.Count}, tipos: [{string.Join(", ", AssetsPlugin.RegisteredPlugins.Select(p => p.GetType().FullName))}]");
     }
 

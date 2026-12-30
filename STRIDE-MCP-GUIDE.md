@@ -6,7 +6,8 @@ over searching the plugin source or asking the user to write C#.
 
 > **Verified 2026-10-17:** everything in the "Verified capabilities and
 > patterns" section at the bottom was tested live against Stride Game Studio
-> 4.4.1 (.NET 10). It includes the direct bridge helper tools, working code
+> 4.4.1 (.NET 10). This fork now targets 4.5.12-beta; the findings below have not been re-checked on it.
+> It includes the direct bridge helper tools, working code
 > patterns for advanced scene mutation, procedural model assets, and known
 > pitfalls (read it before doing anything the dedicated tools cannot do).
 

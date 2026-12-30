@@ -16,7 +16,7 @@ function Ask-Path {
 
 # --- Game Studio exe ---
 if ([string]::IsNullOrWhiteSpace($GameStudioPath)) {
-    $defaultGameStudio = Join-Path $env:USERPROFILE '.nuget\packages\stride.gamestudio\4.4.1\tools\net10.0-windows7.0\Stride.GameStudio.exe'
+    $defaultGameStudio = Join-Path $env:USERPROFILE '.nuget\packages\stride.gamestudio\4.5.12-beta\tools\net10.0-windows7.0\Stride.GameStudio.exe'
     if (Test-Path -LiteralPath $defaultGameStudio) {
         $GameStudioPath = $defaultGameStudio
         Write-Host "Game Studio (default): $GameStudioPath"

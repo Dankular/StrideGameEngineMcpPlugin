@@ -1,14 +1,15 @@
 #nullable enable
 
+using Stride.Assets.Editor.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Stride.Assets.Entities;
-using Stride.Assets.Presentation.AssetEditors.SceneEditor.ViewModels;
-using Stride.Assets.Presentation.AssetEditors.EntityHierarchyEditor.ViewModels;
+using Stride.Assets.Presentation.ViewModels;
 using Stride.Core.Assets;
-using Stride.Core.Assets.Editor.ViewModel;
+using Stride.Core.Assets.Editor.ViewModels;
+using Stride.Core.Assets.Presentation.ViewModels;
 using Stride.Core.Assets.Quantum;
 using Stride.Core.IO;
 using Stride.Core.Mathematics;

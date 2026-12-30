@@ -7,7 +7,8 @@ using System.Threading.Tasks;
 using Stride.Assets.Materials;
 using Stride.Assets.Textures;
 using Stride.Core.Assets;
-using Stride.Core.Assets.Editor.ViewModel;
+using Stride.Core.Assets.Editor.ViewModels;
+using Stride.Core.Assets.Presentation.ViewModels;
 using Stride.Core.Diagnostics;
 using Stride.Core.IO;
 using Stride.Core.Mathematics;
@@ -26,7 +27,7 @@ internal static partial class StrideAssetOperations
 
     public static async Task<object> SaveSessionAsync(SessionViewModel session)
     {
-        if (!await session.SaveSession())
+        if (!await session.SaveSessionAsync())
             throw new InvalidOperationException("Stride reported that the save failed. Check the Game Studio log.");
         return new { saved = true };
     }

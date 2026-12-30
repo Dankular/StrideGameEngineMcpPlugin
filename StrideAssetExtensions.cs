@@ -12,7 +12,8 @@ using Stride.Assets.Models;
 using Stride.Core.Assets;
 using Stride.Core.Assets.Analysis;
 using Stride.Core.Assets.Editor.Services;
-using Stride.Core.Assets.Editor.ViewModel;
+using Stride.Core.Assets.Editor.ViewModels;
+using Stride.Core.Assets.Presentation.ViewModels;
 using Stride.Core.Diagnostics;
 using Stride.Core.IO;
 using Stride.Core.Presentation.Services;
@@ -206,7 +207,7 @@ internal static partial class StrideAssetOperations
     public static async Task<object> OpenAssetAsync(SessionViewModel session, string url)
     {
         AssetViewModel asset = FindAsset(session, url);
-        await session.ServiceProvider.Get<IAssetEditorsManager>().OpenAssetEditorWindow(asset);
+        await session.ServiceProvider.Get<IAssetEditorsManager>().OpenAssetEditorAsync(asset);
         return new { opened = asset.Url };
     }
 

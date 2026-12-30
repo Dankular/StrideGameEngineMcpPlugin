@@ -10,6 +10,12 @@ with AI clients over standard input/output (stdio). A .NET startup hook loads
 the editor plugin into Game Studio so it can be used with different projects
 without adding a reference to each game.
 
+## Stride version
+
+This fork targets **Stride 4.5.12-beta** and no longer builds against 4.4. The port compiles, and the IK maths
+test passes on the beta. It has not been loaded in Game Studio 4.5, and the property-graph editing tests
+have not been rerun on it.
+
 ## Features added in this fork
 
 - **Assets:** import textures, models and other files; create materials and assign texture maps; read and set asset properties; move, rename, duplicate and delete; dependency listing.

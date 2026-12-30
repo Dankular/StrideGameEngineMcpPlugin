@@ -1,5 +1,6 @@
 #nullable enable
 
+using Stride.Assets.Editor.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,11 +10,11 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Windows;
 using Stride.Core.Assets;
-using Stride.Core.Assets.Editor.ViewModel;
+using Stride.Core.Assets.Editor.ViewModels;
+using Stride.Core.Assets.Presentation.ViewModels;
 using Stride.Core.Mathematics;
 using Stride.Assets.Entities;
-using Stride.Assets.Presentation.AssetEditors.EntityHierarchyEditor.ViewModels;
-using Stride.Assets.Presentation.AssetEditors.SceneEditor.ViewModels;
+using Stride.Assets.Presentation.ViewModels;
 using Stride.Engine;
 
 namespace StrideMcpPlugin.Editor;
