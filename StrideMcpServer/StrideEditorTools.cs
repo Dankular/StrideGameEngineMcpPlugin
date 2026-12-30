@@ -148,6 +148,70 @@ public sealed class StrideEditorTools(StrideBridgeClient bridge)
         CancellationToken cancellationToken = default) =>
         SendAsync("stop_game", new { }, cancellationToken);
 
+    [McpServerTool, Description("List concrete types creatable for a base type, such as ParticleSpawner, ParticleInitializer, ParticleUpdater, ShapeBuilder or ParticleMaterial, with their properties.")]
+    public Task<string> ListTypes(
+        [Description("Base type name.")] string baseType,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("list_types", new { baseType }, cancellationToken);
+
+    [McpServerTool, Description("Set a nested value on an asset or component, including list and dictionary items. Game Studio asks for approval.")]
+    public Task<string> SetValue(
+        [Description("Member path, such as ParticleSystem.Emitters[0].Spawners or Animations.")] string path,
+        [Description("New value. Reference assets with {\"asset\":\"url\"}.")] JsonElement value,
+        [Description("Target asset URL. Omit when targeting an entity component.")] string? assetUrl = null,
+        [Description("Target entity, with componentType.")] string? entityName = null,
+        [Description("Component type on that entity.")] string? componentType = null,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("set_value", new { path, value, assetUrl, entityName, componentType }, cancellationToken);
+
+    [McpServerTool, Description("Add to a list or dictionary: particle emitters, spawners, initializers, updaters, entity animations and so on. Game Studio asks for approval.")]
+    public Task<string> AddItem(
+        [Description("Member path, such as ParticleSystem.Emitters[0].Spawners or Animations.")] string path,
+        [Description("Type to create, from list_types.")] string? typeName = null,
+        [Description("Dictionary key, such as an animation name.")] string? key = null,
+        [Description("Existing value, such as {\"asset\":\"url\"}, instead of a new object.")] JsonElement? value = null,
+        [Description("Object of initial member values for the new item.")] JsonElement? properties = null,
+        [Description("Target asset URL. Omit when targeting an entity component.")] string? assetUrl = null,
+        [Description("Target entity, with componentType.")] string? entityName = null,
+        [Description("Component type on that entity.")] string? componentType = null,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("add_item", new { path, typeName, key, value, properties, assetUrl, entityName, componentType }, cancellationToken);
+
+    [McpServerTool, Description("Remove a list index or dictionary key. Game Studio asks for approval.")]
+    public Task<string> RemoveItem(
+        [Description("Member path, such as ParticleSystem.Emitters[0].Spawners or Animations.")] string path,
+        [Description("List index or dictionary key.")] string key,
+        [Description("Target asset URL. Omit when targeting an entity component.")] string? assetUrl = null,
+        [Description("Target entity, with componentType.")] string? entityName = null,
+        [Description("Component type on that entity.")] string? componentType = null,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("remove_item", new { path, key, assetUrl, entityName, componentType }, cancellationToken);
+
+    [McpServerTool, Description("Create a primitive model asset. Game Studio asks for approval.")]
+    public Task<string> CreateProceduralModel(
+        [Description("Cube, Sphere, GeoSphere, Plane, Cylinder, Cone, Capsule, Torus or Teapot.")] string shape,
+        [Description("Asset name.")] string name,
+        [Description("Asset folder.")] string? folder = null,
+        [Description("Material asset URL.")] string? materialUrl = null,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("create_procedural_model", new { shape, name, folder, materialUrl }, cancellationToken);
+
+    [McpServerTool, Description("Place many prefab instances at seeded random positions, turns and scales inside a flat area. Game Studio asks for approval.")]
+    public Task<string> ScatterPrefab(
+        [Description("Prefab asset URL.")] string prefabUrl,
+        [Description("1 to 1000.")] int count = 10,
+        [Description("Area width.")] float sizeX = 10,
+        [Description("Area depth.")] float sizeZ = 10,
+        [Description("Centre X.")] float centerX = 0,
+        [Description("Height.")] float centerY = 0,
+        [Description("Centre Z.")] float centerZ = 0,
+        [Description("Random seed.")] int seed = 1,
+        [Description("Smallest scale.")] float minScale = 1,
+        [Description("Largest scale.")] float maxScale = 1,
+        [Description("Parent entity.")] string? parentName = null,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("scatter_prefab", new { prefabUrl, count, sizeX, sizeZ, centerX, centerY, centerZ, seed, minScale, maxScale, parentName }, cancellationToken);
+
     [McpServerTool, Description("Capture the Game Studio window, including the scene view. Game Studio must be visible on screen. Game Studio asks for approval.")]
     public async Task<ContentBlock> CaptureScreenshot(CancellationToken cancellationToken = default)
     {

@@ -52,6 +52,10 @@ over searching the plugin source or asking the user to write C#.
 | Reads recent editor and game log messages. | `read_logs` | Optional limit and level. |
 | Returns an image of the Game Studio window. | `capture_screenshot` | None. |
 | Starts and stops the last built game. | `run_game / stop_game` | Optional configuration. |
+| Lists creatable types and their members. | `list_types` | Base type. |
+| Edits nested values, lists and dictionaries, such as particle emitters and animations. | `set_value / add_item / remove_item` | Asset URL or entity and component; member path. |
+| Creates a primitive model asset. | `create_procedural_model` | Shape and name. |
+| Places many prefab instances, seeded random. | `scatter_prefab` | Prefab URL, count, area. |
 | Build the game | `build_game` | `configuration`: `Debug` (default) or `Release`; builds the current project's selected `.csproj`. |
 | Run advanced editor automation | `execute_script` | C# string `script`; use only when dedicated tools cannot accomplish the requested task. |
 

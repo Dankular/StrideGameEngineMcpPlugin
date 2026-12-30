@@ -43,6 +43,10 @@ The `stride` MCP server exposes the following tools:
 | `read_logs` | Reads recent editor and game log messages. | Optional limit and level. |
 | `capture_screenshot` | Returns an image of the Game Studio window. | None. |
 | `run_game / stop_game` | Starts and stops the last built game. | Optional configuration. |
+| `list_types` | Lists creatable types and their members. | Base type. |
+| `set_value / add_item / remove_item` | Edits nested values, lists and dictionaries, such as particle emitters and animations. | Asset URL or entity and component; member path. |
+| `create_procedural_model` | Creates a primitive model asset. | Shape and name. |
+| `scatter_prefab` | Places many prefab instances, seeded random. | Prefab URL, count, area. |
 | `build_game` | Runs `dotnet build` for the current Stride project. | `configuration`: `Debug` or `Release` (default `Debug`). Returns exit code and build output; times out after 10 minutes. |
 | `execute_script` | Compiles and runs C# inside Game Studio with access to `Session`. | C# `script` up to 128 KiB. Arbitrary code; see security warning below. |
 

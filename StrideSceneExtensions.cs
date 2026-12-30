@@ -11,6 +11,7 @@ using Stride.Core.Assets;
 using Stride.Core.Assets.Editor.ViewModel;
 using Stride.Core.Assets.Quantum;
 using Stride.Core.IO;
+using Stride.Core.Mathematics;
 using Stride.Core.Presentation.Services;
 using Stride.Core.Quantum;
 using Stride.Engine;
@@ -167,5 +168,63 @@ internal static partial class StrideSceneOperations
         if (EnumerateEntities(editor.HierarchyRoot).Any(entity =>
                 string.Equals(entity.Name, name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"An entity named '{name}' already exists in this scene.");
+    }
+}
+
+internal static partial class StrideSceneOperations
+{
+    public static (IObjectNode Root, IUndoRedoService Undo, string Target) ComponentRoot(
+        string entityName, string componentTypeName)
+    {
+        SceneEditorViewModel editor = GetOpenSceneEditor();
+        EntityViewModel entity = FindEntity(editor, entityName);
+        EntityComponent component = FindComponent(entity, componentTypeName);
+        return (GetNodeContainer(editor).GetOrCreateNode(component), editor.UndoRedoService,
+            $"{entity.Name}.{component.GetType().Name}");
+    }
+
+    /// <summary>Seeded random placement of prefab instances inside a box.</summary>
+    public static object ScatterPrefab(
+        SessionViewModel session, string prefabUrl, int count, float sizeX, float sizeZ,
+        float centerX, float centerY, float centerZ, int seed, float minScale, float maxScale, string? parentName)
+    {
+        if (count is < 1 or > 1000)
+            throw new InvalidOperationException("count must be between 1 and 1000.");
+        if (minScale <= 0 || maxScale < minScale)
+            throw new InvalidOperationException("Scales must be positive, with maxScale not below minScale.");
+
+        SceneEditorViewModel editor = GetOpenSceneEditor();
+        AssetViewModel asset = StrideAssetOperations.FindAsset(session, prefabUrl, typeof(PrefabAsset));
+        EntityViewModel? parent = string.IsNullOrWhiteSpace(parentName) ? null : FindEntity(editor, parentName);
+        var random = new Random(seed);
+        float Between(float low, float high) => low + (float)random.NextDouble() * (high - low);
+
+        using (var transaction = editor.UndoRedoService.CreateTransaction())
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var instance = ((PrefabAsset)asset.Asset).CreatePrefabInstance(editor.Asset.Url);
+                var position = new Vector3(
+                    centerX + Between(-sizeX / 2, sizeX / 2), centerY, centerZ + Between(-sizeZ / 2, sizeZ / 2));
+                Quaternion turn = Quaternion.RotationY(Between(0, MathF.PI * 2));
+                float scale = Between(minScale, maxScale);
+                foreach (Entity root in instance.RootParts)
+                {
+                    root.Transform.Position = position + root.Transform.Position * scale;
+                    root.Transform.Rotation = root.Transform.Rotation * turn;
+                    root.Transform.Scale *= scale;
+                    editor.Asset.AssetHierarchyPropertyGraph.AddPartToAsset(
+                        instance.Parts,
+                        instance.Parts[root.Id],
+                        parent?.AssetSideEntity,
+                        parent is null
+                            ? editor.Asset.Asset.Hierarchy.RootParts.Count
+                            : parent.AssetSideEntity.Transform.Children.Count);
+                }
+            }
+            editor.UndoRedoService.SetName(transaction, $"Scatter {count} of '{prefabUrl}'");
+        }
+
+        return new { placed = count, prefab = asset.Url, seed };
     }
 }

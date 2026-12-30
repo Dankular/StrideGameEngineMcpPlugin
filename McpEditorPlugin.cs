@@ -378,6 +378,22 @@ public sealed class McpEditorPlugin : AssetsPlugin
                 return StrideEditorFeedback.CaptureScreenshot();
             case "stop_game":
                 return StrideEditorFeedback.StopGame();
+            case "list_types":
+                return StrideStructureOperations.ListTypes(GetRequiredString(request.Arguments, "baseType"));
+            case "set_value":
+                return StrideStructureOperations.SetValue(session, request.Arguments, GetRequiredString(request.Arguments, "path"), GetRequiredValue(request.Arguments, "value"));
+            case "add_item":
+                return StrideStructureOperations.AddItem(session, request.Arguments, GetRequiredString(request.Arguments, "path"), GetOptionalString(request.Arguments, "typeName"), GetOptionalString(request.Arguments, "key"),
+                    request.Arguments.TryGetProperty("value", out var valueValue) && valueValue.ValueKind != JsonValueKind.Null ? valueValue : null,
+                    request.Arguments.TryGetProperty("properties", out var propertiesValue) && propertiesValue.ValueKind != JsonValueKind.Null ? propertiesValue : null);
+            case "remove_item":
+                return StrideStructureOperations.RemoveItem(session, request.Arguments, GetRequiredString(request.Arguments, "path"), GetRequiredString(request.Arguments, "key"));
+            case "create_procedural_model":
+                return StrideStructureOperations.CreateProceduralModel(session, GetRequiredString(request.Arguments, "shape"), GetRequiredString(request.Arguments, "name"), GetOptionalString(request.Arguments, "folder"), GetOptionalString(request.Arguments, "materialUrl"));
+            case "scatter_prefab":
+                return StrideSceneOperations.ScatterPrefab(session, GetRequiredString(request.Arguments, "prefabUrl"), (int)(GetOptionalFloat(request.Arguments, "count") ?? 10), GetOptionalFloat(request.Arguments, "sizeX") ?? 10f, GetOptionalFloat(request.Arguments, "sizeZ") ?? 10f,
+                    GetOptionalFloat(request.Arguments, "centerX") ?? 0f, GetOptionalFloat(request.Arguments, "centerY") ?? 0f, GetOptionalFloat(request.Arguments, "centerZ") ?? 0f, (int)(GetOptionalFloat(request.Arguments, "seed") ?? 1),
+                    GetOptionalFloat(request.Arguments, "minScale") ?? 1f, GetOptionalFloat(request.Arguments, "maxScale") ?? 1f, GetOptionalString(request.Arguments, "parentName"));
             default:
                 throw new InvalidOperationException($"Unsupported bridge operation '{request.Operation}'.");
         }
@@ -386,6 +402,7 @@ public sealed class McpEditorPlugin : AssetsPlugin
     private static bool RequiresSceneChangeApproval(string operation) =>
         operation is "create_entity" or "rename_entity" or "set_entity_transform" or
             "add_component" or "set_component_property" or "remove_component" or
+            "set_value" or "add_item" or "remove_item" or "create_procedural_model" or "scatter_prefab" or
             "delete_entity" or "create_material" or "assign_texture" or
             "import_asset" or "set_asset_property" or "set_model_material" or "move_asset" or "duplicate_asset" or "create_scene" or "undo" or "redo" or "set_entity_material" or "set_entity_parent" or "duplicate_entity" or "create_prefab" or "instantiate_prefab" or "capture_screenshot";
 
