@@ -182,6 +182,16 @@ public sealed class McpEditorPlugin : AssetsPlugin
                 await ApproveAsync(session, "Confirm running the game", executable, cancellationToken);
                 data = StrideEditorFeedback.RunGame(executable);
             }
+            else if (request.Operation == "add_game_script")
+            {
+                string script = GetRequiredString(request.Arguments, "script");
+                StrideBuildTarget target = await session.Dispatcher.InvokeAsync(
+                    () => StrideBuildRunner.GetTarget(session, "Debug"),
+                    cancellationToken);
+                await ApproveAsync(session, "Confirm adding a game script",
+                    $"{script} into {Path.GetDirectoryName(target.ProjectFile)}", cancellationToken);
+                data = StrideGameScripts.Install(target.ProjectFile, script);
+            }
             else if (request.Operation == "save_scene")
             {
                 bool approved = await session.Dispatcher.InvokeAsync(

@@ -212,6 +212,12 @@ public sealed class StrideEditorTools(StrideBridgeClient bridge)
         CancellationToken cancellationToken = default) =>
         SendAsync("scatter_prefab", new { prefabUrl, count, sizeX, sizeZ, centerX, centerY, centerZ, seed, minScale, maxScale, parentName }, cancellationToken);
 
+    [McpServerTool, Description("Write a runtime script into the game project: McpAnimationPlayer (play, cross-fade and layer animation clips) or McpTwoBoneIk (arm or leg inverse kinematics). Build the game afterwards, then add it as a component. Game Studio asks for approval.")]
+    public Task<string> AddGameScript(
+        [Description("McpAnimationPlayer or McpTwoBoneIk.")] string script,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("add_game_script", new { script }, cancellationToken);
+
     [McpServerTool, Description("Capture the Game Studio window, including the scene view. Game Studio must be visible on screen. Game Studio asks for approval.")]
     public async Task<ContentBlock> CaptureScreenshot(CancellationToken cancellationToken = default)
     {

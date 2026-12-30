@@ -10,6 +10,17 @@ with AI clients over standard input/output (stdio). A .NET startup hook loads
 the editor plugin into Game Studio so it can be used with different projects
 without adding a reference to each game.
 
+## Features added in this fork
+
+- **Assets:** import textures, models and other files; create materials and assign texture maps; read and set asset properties; move, rename, duplicate and delete; dependency listing.
+- **Scenes:** create and open scenes; delete, duplicate and re-parent entities; prefabs; seeded prefab scattering; primitive models; undo, redo and save.
+- **Components:** read property values; assign assets with `{"asset": "url"}`; edit nested lists and dictionaries, including particle emitters and animation clips.
+- **Runtime:** animation play, cross-fade and layering, and two-bone inverse kinematics, as scripts added to your game.
+- **Feedback:** editor and game logs, window screenshots, start and stop the game.
+
+**Status:** both projects compile, every MCP tool has been called against a fake editor, and the
+property-graph path editing and IK maths are tested headlessly. Nothing has been run inside Game Studio yet.
+
 ## MCP capabilities
 
 The `stride` MCP server exposes the following tools:
@@ -47,6 +58,7 @@ The `stride` MCP server exposes the following tools:
 | `set_value / add_item / remove_item` | Edits nested values, lists and dictionaries, such as particle emitters and animations. | Asset URL or entity and component; member path. |
 | `create_procedural_model` | Creates a primitive model asset. | Shape and name. |
 | `scatter_prefab` | Places many prefab instances, seeded random. | Prefab URL, count, area. |
+| `add_game_script` | Writes the animation player or two-bone IK script into the game project. | Script name. Build the game, then `add_component`. |
 | `build_game` | Runs `dotnet build` for the current Stride project. | `configuration`: `Debug` or `Release` (default `Debug`). Returns exit code and build output; times out after 10 minutes. |
 | `execute_script` | Compiles and runs C# inside Game Studio with access to `Session`. | C# `script` up to 128 KiB. Arbitrary code; see security warning below. |
 
