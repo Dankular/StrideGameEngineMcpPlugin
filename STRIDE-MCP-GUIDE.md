@@ -35,6 +35,10 @@ over searching the plugin source or asking the user to write C#.
 | Add a component | `add_component` | Exact `entityName`; `componentType` must resolve to a loaded concrete `EntityComponent` with a public parameterless constructor. Use its fully qualified name if ambiguous. |
 | Change a component property | `set_component_property` | Exact entity, component type, public writable `propertyName`, and JSON `value`. |
 | Remove a component | `remove_component` | Exact entity and component type. `TransformComponent` is required and cannot be removed. |
+| Delete an entity | `delete_entity` | Exact entity name. Children are deleted too. |
+| Save | `save_scene` | Saves every unsaved change in the session. |
+| Create a material | `create_material` | Name; optional folder and diffuse texture URL. |
+| Texture a material | `assign_texture` | URLs from `list_assets`; replaces the chosen slot. |
 | Build the game | `build_game` | `configuration`: `Debug` (default) or `Release`; builds the current project's selected `.csproj`. |
 | Run advanced editor automation | `execute_script` | C# string `script`; use only when dedicated tools cannot accomplish the requested task. |
 
@@ -53,8 +57,8 @@ over searching the plugin source or asking the user to write C#.
 6. JSON vectors use `{"x": 0, "y": 0, "z": 0}`. Quaternion properties use
    `{"x": 0, "y": 0, "z": 0, "w": 1}`.
 7. Scene changes are undoable in Stride where supported, but remain unsaved
-   until the user saves the scene in Game Studio. There is no dedicated
-   `delete_entity`, asset-creation, game-run, or scene-save tool.
+   until `save_scene` or a save in Game Studio. There is no dedicated
+   model-material assignment, texture import, or game-run tool.
 
 Every dedicated scene mutation displays its operation details in Game Studio
 and requires the user to approve it. Do not claim that an operation succeeded
@@ -66,8 +70,7 @@ Before calling `build_game`, identify the active project and requested
 configuration. The tool shows the selected `.csproj` and configuration in
 Game Studio and requires approval. It returns the exit code and compiler
 output; report build failures clearly. The build does not save the open scene:
-ask the user to save in Game Studio first if the build must include scene
-changes. Builds time out after ten minutes.
+call `save_scene` first if the build must include unsaved changes. Builds time out after ten minutes.
 
 ## C# script safety
 

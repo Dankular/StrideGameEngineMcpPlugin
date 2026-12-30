@@ -264,6 +264,27 @@ internal static class StrideSceneOperations
         return new { removed = true, entity = entity.Name, component = component.GetType().FullName };
     }
 
+    public static object DeleteEntity(string entityName)
+    {
+        SceneEditorViewModel editor = GetOpenSceneEditor();
+        EntityViewModel entity = FindEntity(editor, entityName);
+        string name = entity.Name;
+        string[] children = EnumerateEntities(entity).Select(child => child.Name).ToArray();
+
+        // Mirrors Game Studio's own delete command, so child entities and references are handled.
+        using (var transaction = editor.UndoRedoService.CreateTransaction())
+        {
+            editor.ClearSelection();
+            editor.Asset.AssetHierarchyPropertyGraph.DeleteParts(
+                new[] { editor.Asset.Asset.Hierarchy.Parts[entity.AssetSideEntity.Id] }, out HashSet<Tuple<Guid, Guid>> deletedPartsMapping);
+            editor.UndoRedoService.PushOperation(
+                new DeletedPartsTrackingOperation<EntityDesign, Entity>(editor.Asset, deletedPartsMapping));
+            editor.UndoRedoService.SetName(transaction, $"Delete entity '{name}'");
+        }
+
+        return new { deleted = true, entity = name, deletedChildren = children };
+    }
+
     private static SceneEditorViewModel GetOpenSceneEditor()
     {
         Application application = Application.Current

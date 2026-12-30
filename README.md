@@ -26,6 +26,10 @@ The `stride` MCP server exposes the following tools:
 | `add_component` | Adds a Stride component to an entity. | Component type must be loaded, concrete, and have a public parameterless constructor. Use a fully-qualified name if ambiguous. |
 | `set_component_property` | Changes a public writable component property. | Entity, component type, property name, and a JSON value. Vectors use `{ "x": 0, "y": 0, "z": 0 }`; quaternions also need `w`. |
 | `remove_component` | Removes a component from an entity. | Entity and component type. The required `TransformComponent` cannot be removed. |
+| `delete_entity` | Deletes an entity and all of its children. | Entity name. |
+| `save_scene` | Saves all unsaved changes in the Game Studio session. | None. |
+| `create_material` | Creates a material asset. | Name; optional folder and diffuse texture URL. |
+| `assign_texture` | Assigns a texture asset to a material slot. | Material URL, texture URL, slot: diffuse, normal, glossiness, metalness or emissive. |
 | `build_game` | Runs `dotnet build` for the current Stride project. | `configuration`: `Debug` or `Release` (default `Debug`). Returns exit code and build output; times out after 10 minutes. |
 | `execute_script` | Compiles and runs C# inside Game Studio with access to `Session`. | C# `script` up to 128 KiB. Arbitrary code; see security warning below. |
 
@@ -38,9 +42,9 @@ Open and focus the intended scene in Game Studio, call `list_scene_entities`,
 then inspect the target with `list_entity_components` before changing a
 component. Each scene change requires approval in Game Studio and uses Stride's
 undo/redo transactions where supported. Verify changes by listing the scene
-again. Scene changes remain unsaved until saved in Game Studio.
+again. Changes remain unsaved until `save_scene` or a save in Game Studio.
 
-To include scene changes in a build, save the scene manually first. Then call
+To include changes in a build, call `save_scene` first. Then call
 `build_game` and approve the selected project/configuration in Game Studio.
 The build does not save the scene automatically.
 
@@ -59,9 +63,8 @@ automatically. Restart OpenCode after changing its configuration.
 The editor bridge listens only on `127.0.0.1:9877`. The port differs from the
 common Blender MCP port so both integrations can run at the same time.
 
-Scene asset edits remain in Game Studio's unsaved state until saved there.
-Save the scene in Game Studio before building if the build must include those
-changes. There is no dedicated delete-entity, asset-creation, scene-save, or
+Asset edits remain unsaved until `save_scene` or a save in Game Studio.
+Save before building if the build must include those changes. There is no dedicated model-material assignment, texture import, or
 game-run tool yet.
 
 ## Build

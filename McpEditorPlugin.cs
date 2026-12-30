@@ -152,6 +152,22 @@ public sealed class McpEditorPlugin : AssetsPlugin
 
                 data = await StrideBuildRunner.BuildAsync(target, cancellationToken);
             }
+            else if (request.Operation == "save_scene")
+            {
+                bool approved = await session.Dispatcher.InvokeAsync(
+                    () => StrideScriptRunner.ConfirmOperation(
+                        "Confirm Stride save",
+                        "This saves every unsaved change in the Game Studio session, not only the open scene.",
+                        "save_scene"),
+                    cancellationToken);
+                if (!approved)
+                    throw new InvalidOperationException("The save was declined in Game Studio.");
+
+                Task<object> save = await session.Dispatcher.InvokeAsync(
+                    () => StrideAssetOperations.SaveSessionAsync(session),
+                    cancellationToken);
+                data = await save;
+            }
             else if (RequiresSceneChangeApproval(request.Operation))
             {
                 bool approved = await session.Dispatcher.InvokeAsync(
@@ -269,6 +285,21 @@ public sealed class McpEditorPlugin : AssetsPlugin
                 return StrideSceneOperations.RemoveComponent(
                     GetRequiredString(request.Arguments, "entityName"),
                     GetRequiredString(request.Arguments, "componentType"));
+            case "delete_entity":
+                return StrideSceneOperations.DeleteEntity(
+                    GetRequiredString(request.Arguments, "entityName"));
+            case "create_material":
+                return StrideAssetOperations.CreateMaterial(
+                    session,
+                    GetRequiredString(request.Arguments, "name"),
+                    GetOptionalString(request.Arguments, "folder"),
+                    GetOptionalString(request.Arguments, "diffuseTexture"));
+            case "assign_texture":
+                return StrideAssetOperations.AssignTexture(
+                    session,
+                    GetRequiredString(request.Arguments, "materialUrl"),
+                    GetRequiredString(request.Arguments, "textureUrl"),
+                    GetRequiredString(request.Arguments, "slot"));
             default:
                 throw new InvalidOperationException($"Unsupported bridge operation '{request.Operation}'.");
         }
@@ -276,7 +307,8 @@ public sealed class McpEditorPlugin : AssetsPlugin
 
     private static bool RequiresSceneChangeApproval(string operation) =>
         operation is "create_entity" or "rename_entity" or "set_entity_transform" or
-            "add_component" or "set_component_property" or "remove_component";
+            "add_component" or "set_component_property" or "remove_component" or
+            "delete_entity" or "create_material" or "assign_texture";
 
     private static string DescribeSceneChange(BridgeRequest request)
     {
