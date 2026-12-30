@@ -10,7 +10,15 @@ namespace StrideMcpPlugin.Editor;
 /// <summary>Writes the runtime scripts shipped with the plugin into the game project.</summary>
 internal static class StrideGameScripts
 {
-    private static readonly string[] Names = { "McpAnimationPlayer", "McpTwoBoneIk", "McpChainIk", "McpLookAt", "McpKeyframeAnimator", "McpBoneCollider", "McpRagdoll", "McpSequencer", "McpNavAgent" };
+    private static readonly string[] Names = { "McpAnimationPlayer", "McpTwoBoneIk", "McpChainIk", "McpLookAt", "McpKeyframeAnimator", "McpBoneCollider", "McpRagdoll", "McpSequencer", "McpNavAgent", "McpStateMachine", "McpBehaviorTree", "McpDialogue", "McpAttributes", "McpDataTable" };
+
+    private static void Write(string name, string path)
+    {
+        using Stream source = Assembly.GetExecutingAssembly().GetManifestResourceStream($"McpScripts.{name}.cs")
+            ?? throw new InvalidOperationException($"The script '{name}' is missing from the plugin.");
+        using FileStream destination = File.Create(path);
+        source.CopyTo(destination);
+    }
 
     public static object Install(string projectFile, string script)
     {
@@ -21,11 +29,12 @@ internal static class StrideGameScripts
         if (File.Exists(path))
             throw new InvalidOperationException($"'{path}' already exists; it was left unchanged.");
 
-        using Stream source = Assembly.GetExecutingAssembly().GetManifestResourceStream($"McpScripts.{name}.cs")
-            ?? throw new InvalidOperationException($"The script '{name}' is missing from the plugin.");
         Directory.CreateDirectory(directory);
-        using (FileStream destination = File.Create(path))
-            source.CopyTo(destination);
+        Write(name, path);
+        // These two share their scene actions and conditions.
+        string shared = Path.Combine(directory, "McpWorld.cs");
+        if (name is "McpStateMachine" or "McpBehaviorTree" && !File.Exists(shared))
+            Write("McpWorld", shared);
         return new
         {
             written = path,

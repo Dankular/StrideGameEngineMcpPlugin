@@ -302,7 +302,7 @@ public sealed class StrideEditorTools(StrideBridgeClient bridge)
 
     [McpServerTool, Description("Write a runtime script into the game project: McpAnimationPlayer (play, cross-fade and layer animation clips) or McpTwoBoneIk (arm or leg inverse kinematics). Build the game afterwards, then add it as a component. Game Studio asks for approval.")]
     public Task<string> AddGameScript(
-        [Description("McpAnimationPlayer, McpTwoBoneIk, McpChainIk, McpLookAt, McpKeyframeAnimator, McpBoneCollider, McpRagdoll, McpSequencer or McpNavAgent.")] string script,
+        [Description("McpAnimationPlayer, McpTwoBoneIk, McpChainIk, McpLookAt, McpKeyframeAnimator, McpBoneCollider, McpRagdoll, McpSequencer, McpNavAgent, McpStateMachine, McpBehaviorTree, McpDialogue, McpAttributes or McpDataTable.")] string script,
         CancellationToken cancellationToken = default) =>
         SendAsync("add_game_script", new { script }, cancellationToken);
 
