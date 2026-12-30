@@ -89,15 +89,7 @@ internal static partial class StrideSceneOperations
             throw new InvalidOperationException("An entity cannot be attached to its own bone.");
         var model = (ModelComponent)FindComponent(target, nameof(ModelComponent));
 
-        bool? preserved = null;
-        string? url = model.Model is null ? null : AttachedReferenceManager.GetAttachedReference(model.Model)?.Url;
-        if (url is not null && StrideAssetOperations.FindAsset(session, url).Asset is ModelAsset asset
-            && SkeletonOf(session, asset).Skeleton is { } skeleton)
-        {
-            var node = skeleton.Nodes.FirstOrDefault(item => item.Name == boneName)
-                ?? throw new InvalidOperationException($"The skeleton has no bone '{boneName}'. Call get_model_info.");
-            preserved = node.Preserve;
-        }
+        bool? preserved = CheckBone(session, model, boneName);
 
         var link = entity.Components.OfType<ModelNodeLinkComponent>().FirstOrDefault();
         using (var transaction = editor.UndoRedoService.CreateTransaction())
@@ -122,9 +114,25 @@ internal static partial class StrideSceneOperations
             entity = entity.Name,
             target = target.Name,
             bone = boneName,
-            warning = preserved == false ? "This bone is not marked Preserve in the skeleton asset, so it may be optimised away." : null
+            warning = PreserveWarning(preserved)
         };
     }
+
+    /// <summary>Throws for an unknown bone; returns its Preserve flag, or null when the skeleton cannot be read.</summary>
+    private static bool? CheckBone(SessionViewModel session, ModelComponent model, string boneName)
+    {
+        string? url = model.Model is null ? null : AttachedReferenceManager.GetAttachedReference(model.Model)?.Url;
+        if (url is null || StrideAssetOperations.FindAsset(session, url).Asset is not ModelAsset asset
+            || SkeletonOf(session, asset).Skeleton is not { } skeleton)
+            return null;
+        var node = skeleton.Nodes.FirstOrDefault(item => item.Name == boneName)
+            ?? throw new InvalidOperationException($"The skeleton has no bone '{boneName}'. Call get_model_info.");
+        return node.Preserve;
+    }
+
+    private static string? PreserveWarning(bool? preserved) => preserved == false
+        ? "This bone is not marked Preserve in the skeleton asset, so it may be optimised away."
+        : null;
 
     public static object FindEntities(string? nameContains, string? componentType)
     {

@@ -22,7 +22,10 @@ have not been rerun on it.
 - **Scenes:** create and open scenes; delete, duplicate and re-parent entities; prefabs; seeded prefab scattering; primitive models; undo, redo and save.
 - **Components:** read property values; assign assets with `{"asset": "url"}`; edit nested lists and dictionaries, including particle emitters and animation clips.
 - **Characters:** model info (material slots, morph targets, bones), morph target weights, attaching entities to bones, and finding entities by name or component.
-- **Runtime:** animation play, cross-fade and layering, and two-bone inverse kinematics, as scripts added to your game.
+- **Runtime:** animation play, cross-fade and layering, as scripts added to your game.
+- **Rigging and keyframes:** two-bone IK, chain IK (no joint limits), look-at with an angle limit, and keyframes for entities, bones and morph targets. These are game scripts, not a Sequencer or Control Rig editor: add the script, then set its properties (`set_value`). Keys are JSON, for example `[{"time":0,"bone":"Head","rotation":[0,0,0]},{"time":1,"bone":"Head","rotation":[0,45,0]}]`.
+- **UI:** create UI pages, then list, add, edit and remove elements.
+- **Physics:** box, sphere and capsule Bepu colliders on entities, and kinematic hit boxes that follow bones (not a ragdoll). The game project needs `Stride.BepuPhysics`.
 - **Feedback:** editor and game logs, window screenshots, start and stop the game.
 
 **Status:** both projects compile, every MCP tool has been called against a fake editor, and the
@@ -65,7 +68,10 @@ The `stride` MCP server exposes the following tools:
 | `set_value / add_item / remove_item` | Edits nested values, lists and dictionaries, such as particle emitters and animations. | Asset URL or entity and component; member path. |
 | `create_procedural_model` | Creates a primitive model asset. | Shape and name. |
 | `scatter_prefab` | Places many prefab instances, seeded random. | Prefab URL, count, area. |
-| `add_game_script` | Writes the animation player or two-bone IK script into the game project. | Script name. Build the game, then `add_component`. |
+| `create_ui_page`, `list_ui_elements` | Creates a UI page from an element tree, or lists one. | Element spec: `type`, `name`, `properties`, `children`. |
+| `add_ui_element`, `set_ui_element`, `remove_ui_element` | Edits a UI page. | Element names; show the page with a `UIComponent`. |
+| `add_collider`, `add_bone_collider` | Adds a Bepu collider to an entity or a bone. | `box`, `sphere` or `capsule`. |
+| `add_game_script` | Writes an animation, IK, look-at or keyframe script into the game project. | Script name. Build the game, then `add_component`. |
 | `build_game` | Runs `dotnet build` for the current Stride project. | `configuration`: `Debug` or `Release` (default `Debug`). Returns exit code and build output; times out after 10 minutes. |
 | `execute_script` | Compiles and runs C# inside Game Studio with access to `Session`. | C# `script` up to 128 KiB. Arbitrary code; see security warning below. |
 

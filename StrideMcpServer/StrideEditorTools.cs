@@ -50,6 +50,66 @@ public sealed class StrideEditorTools(StrideBridgeClient bridge)
         CancellationToken cancellationToken = default) =>
         SendAsync("get_component_properties", new { entityName, componentType }, cancellationToken);
 
+    [McpServerTool, Description("Create a UI page asset. Show it with a UIComponent whose Page is this asset. Game Studio asks for approval.")]
+    public Task<string> CreateUiPage(
+        [Description("Asset name.")] string name,
+        [Description("Element tree {type, name, properties, children}; types such as Grid, StackPanel, TextBlock, Button, Slider.")] JsonElement root,
+        [Description("Asset folder.")] string? folder = null,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("create_ui_page", new { name, root, folder }, cancellationToken);
+
+    [McpServerTool, Description("List the element tree of a UI page.")]
+    public Task<string> ListUiElements(
+        [Description("UI page asset URL.")] string pageUrl,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("list_ui_elements", new { pageUrl }, cancellationToken);
+
+    [McpServerTool, Description("Add an element (and its children) under a panel or empty content control. Game Studio asks for approval.")]
+    public Task<string> AddUiElement(
+        [Description("UI page asset URL.")] string pageUrl,
+        [Description("Name of the parent element.")] string parentName,
+        [Description("Element tree {type, name, properties, children}.")] JsonElement element,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("add_ui_element", new { pageUrl, parentName, element }, cancellationToken);
+
+    [McpServerTool, Description("Remove a UI element and its children. Game Studio asks for approval.")]
+    public Task<string> RemoveUiElement(
+        [Description("UI page asset URL.")] string pageUrl,
+        [Description("Element name.")] string elementName,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("remove_ui_element", new { pageUrl, elementName }, cancellationToken);
+
+    [McpServerTool, Description("Set properties on a UI element, such as Text, Margin or Width. Game Studio asks for approval.")]
+    public Task<string> SetUiElement(
+        [Description("UI page asset URL.")] string pageUrl,
+        [Description("Element name.")] string elementName,
+        [Description("Object of property name to value.")] JsonElement properties,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("set_ui_element", new { pageUrl, elementName, properties }, cancellationToken);
+
+    [McpServerTool, Description("Add a Bepu collider to an entity. The game needs Stride.BepuPhysics. Game Studio asks for approval.")]
+    public Task<string> AddCollider(
+        [Description("Exact entity name.")] string entityName,
+        [Description("box, sphere or capsule.")] string shape,
+        [Description("Box width, or radius for sphere and capsule.")] float x = 1f,
+        [Description("Box height, or capsule length.")] float y = 1f,
+        [Description("Box depth.")] float z = 1f,
+        [Description("static, dynamic or kinematic.")] string body = "static",
+        CancellationToken cancellationToken = default) =>
+        SendAsync("add_collider", new { entityName, shape, x, y, z, body }, cancellationToken);
+
+    [McpServerTool, Description("Add a kinematic hit box that follows a bone (not a ragdoll). Game Studio asks for approval.")]
+    public Task<string> AddBoneCollider(
+        [Description("Entity with the skinned model.")] string targetEntity,
+        [Description("Bone name from get_model_info.")] string boneName,
+        [Description("box, sphere or capsule.")] string shape,
+        [Description("Box width, or radius.")] float x = 0.1f,
+        [Description("Box height, or capsule length.")] float y = 0.1f,
+        [Description("Box depth.")] float z = 0.1f,
+        float offsetX = 0f, float offsetY = 0f, float offsetZ = 0f,
+        CancellationToken cancellationToken = default) =>
+        SendAsync("add_bone_collider", new { targetEntity, boneName, shape, x, y, z, offsetX, offsetY, offsetZ }, cancellationToken);
+
     [McpServerTool, Description("List a model asset's material slots, morph targets (blend shapes) and skeleton bones.")]
     public Task<string> GetModelInfo(
         [Description("Model asset URL.")] string modelUrl,
@@ -242,7 +302,7 @@ public sealed class StrideEditorTools(StrideBridgeClient bridge)
 
     [McpServerTool, Description("Write a runtime script into the game project: McpAnimationPlayer (play, cross-fade and layer animation clips) or McpTwoBoneIk (arm or leg inverse kinematics). Build the game afterwards, then add it as a component. Game Studio asks for approval.")]
     public Task<string> AddGameScript(
-        [Description("McpAnimationPlayer or McpTwoBoneIk.")] string script,
+        [Description("McpAnimationPlayer, McpTwoBoneIk, McpChainIk, McpLookAt or McpKeyframeAnimator.")] string script,
         CancellationToken cancellationToken = default) =>
         SendAsync("add_game_script", new { script }, cancellationToken);
 

@@ -376,6 +376,24 @@ public sealed class McpEditorPlugin : AssetsPlugin
                 return StrideAssetOperations.Undo(session, redo: true);
             case "get_component_properties":
                 return StrideSceneOperations.GetComponentProperties(GetRequiredString(request.Arguments, "entityName"), GetRequiredString(request.Arguments, "componentType"));
+            case "create_ui_page":
+                return StrideUiOperations.CreatePage(session, GetRequiredString(request.Arguments, "name"), GetOptionalString(request.Arguments, "folder"), GetElement(request.Arguments, "root"));
+            case "list_ui_elements":
+                return StrideUiOperations.ListElements(session, GetRequiredString(request.Arguments, "pageUrl"));
+            case "add_ui_element":
+                return StrideUiOperations.AddElement(session, GetRequiredString(request.Arguments, "pageUrl"), GetRequiredString(request.Arguments, "parentName"), GetElement(request.Arguments, "element"));
+            case "remove_ui_element":
+                return StrideUiOperations.RemoveElement(session, GetRequiredString(request.Arguments, "pageUrl"), GetRequiredString(request.Arguments, "elementName"));
+            case "set_ui_element":
+                return StrideUiOperations.SetProperties(session, GetRequiredString(request.Arguments, "pageUrl"), GetRequiredString(request.Arguments, "elementName"), GetElement(request.Arguments, "properties"));
+            case "add_collider":
+                return StrideSceneOperations.AddCollider(GetRequiredString(request.Arguments, "entityName"), GetRequiredString(request.Arguments, "shape"),
+                    new Stride.Core.Mathematics.Vector3(GetOptionalFloat(request.Arguments, "x") ?? 1f, GetOptionalFloat(request.Arguments, "y") ?? 1f, GetOptionalFloat(request.Arguments, "z") ?? 1f),
+                    GetOptionalString(request.Arguments, "body") ?? "static");
+            case "add_bone_collider":
+                return StrideSceneOperations.AddBoneCollider(session, GetRequiredString(request.Arguments, "targetEntity"), GetRequiredString(request.Arguments, "boneName"), GetRequiredString(request.Arguments, "shape"),
+                    new Stride.Core.Mathematics.Vector3(GetOptionalFloat(request.Arguments, "x") ?? 0.1f, GetOptionalFloat(request.Arguments, "y") ?? 0.1f, GetOptionalFloat(request.Arguments, "z") ?? 0.1f),
+                    new Stride.Core.Mathematics.Vector3(GetOptionalFloat(request.Arguments, "offsetX") ?? 0f, GetOptionalFloat(request.Arguments, "offsetY") ?? 0f, GetOptionalFloat(request.Arguments, "offsetZ") ?? 0f));
             case "get_model_info":
                 return StrideSceneOperations.GetModelInfo(session, GetRequiredString(request.Arguments, "modelUrl"));
             case "set_morph_weights":
@@ -426,8 +444,11 @@ public sealed class McpEditorPlugin : AssetsPlugin
         operation is "create_entity" or "rename_entity" or "set_entity_transform" or
             "add_component" or "set_component_property" or "remove_component" or
             "set_value" or "add_item" or "remove_item" or "create_procedural_model" or "scatter_prefab" or
-            "delete_entity" or "create_material" or "assign_texture" or "set_morph_weights" or "attach_to_bone" or
+            "delete_entity" or "create_material" or "assign_texture" or "set_morph_weights" or "attach_to_bone" or "create_ui_page" or "add_ui_element" or "remove_ui_element" or "set_ui_element" or "add_collider" or "add_bone_collider" or
             "import_asset" or "set_asset_property" or "set_model_material" or "move_asset" or "duplicate_asset" or "create_scene" or "undo" or "redo" or "set_entity_material" or "set_entity_parent" or "duplicate_entity" or "create_prefab" or "instantiate_prefab" or "capture_screenshot";
+
+    private static JsonElement GetElement(JsonElement arguments, string name) =>
+        arguments.TryGetProperty(name, out JsonElement element) ? element : default;
 
     private static string DescribeSceneChange(BridgeRequest request)
     {
