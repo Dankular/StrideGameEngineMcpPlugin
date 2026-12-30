@@ -39,6 +39,7 @@ public sealed class McpEditorPlugin : AssetsPlugin
     public override void InitializeSession(SessionViewModel session)
     {
         _session = session;
+        StrideEditorFeedback.StartCapture();
         _shutdown = new CancellationTokenSource();
         _listener = new TcpListener(IPAddress.Loopback, Port);
         try
@@ -152,6 +153,35 @@ public sealed class McpEditorPlugin : AssetsPlugin
 
                 data = await StrideBuildRunner.BuildAsync(target, cancellationToken);
             }
+            else if (request.Operation is "delete_asset" or "open_asset")
+            {
+                string url = GetRequiredString(request.Arguments, "url");
+                if (request.Operation == "delete_asset")
+                    await ApproveAsync(session, "Confirm Stride asset deletion", DescribeSceneChange(request), cancellationToken);
+                Task<object> task = await session.Dispatcher.InvokeAsync(
+                    () => request.Operation == "delete_asset"
+                        ? StrideAssetOperations.DeleteAssetAsync(session, url)
+                        : StrideAssetOperations.OpenAssetAsync(session, url),
+                    cancellationToken);
+                data = await task;
+            }
+            else if (request.Operation == "capture_screenshot")
+            {
+                await ApproveAsync(session, "Confirm screenshot",
+                    "The area of the screen covered by the Game Studio window will be sent to the assistant.", cancellationToken);
+                // Let the dialog disappear from the screen before copying it.
+                await Task.Delay(400, cancellationToken);
+                data = await session.Dispatcher.InvokeAsync(StrideEditorFeedback.CaptureScreenshot, cancellationToken);
+            }
+            else if (request.Operation == "run_game")
+            {
+                string configuration = GetOptionalString(request.Arguments, "configuration") ?? "Debug";
+                string executable = await session.Dispatcher.InvokeAsync(
+                    () => StrideBuildRunner.FindExecutable(StrideBuildRunner.GetTarget(session, configuration)),
+                    cancellationToken);
+                await ApproveAsync(session, "Confirm running the game", executable, cancellationToken);
+                data = StrideEditorFeedback.RunGame(executable);
+            }
             else if (request.Operation == "save_scene")
             {
                 bool approved = await session.Dispatcher.InvokeAsync(
@@ -200,6 +230,16 @@ public sealed class McpEditorPlugin : AssetsPlugin
         }
 
         await writer.WriteLineAsync(JsonSerializer.Serialize(response, JsonOptions));
+    }
+
+    private static async Task ApproveAsync(
+        SessionViewModel session, string title, string details, CancellationToken cancellationToken)
+    {
+        bool approved = await session.Dispatcher.InvokeAsync(
+            () => StrideScriptRunner.ConfirmOperation(title, "Review the request before approving.", details),
+            cancellationToken);
+        if (!approved)
+            throw new InvalidOperationException("The request was declined in Game Studio.");
     }
 
     private static object ExecuteOperation(SessionViewModel session, BridgeRequest request)
@@ -300,6 +340,44 @@ public sealed class McpEditorPlugin : AssetsPlugin
                     GetRequiredString(request.Arguments, "materialUrl"),
                     GetRequiredString(request.Arguments, "textureUrl"),
                     GetRequiredString(request.Arguments, "slot"));
+            case "import_asset":
+                return StrideAssetOperations.ImportAsset(session, GetRequiredString(request.Arguments, "filePath"), GetOptionalString(request.Arguments, "folder"));
+            case "get_asset_properties":
+                return StrideAssetOperations.GetAssetProperties(session, GetRequiredString(request.Arguments, "url"));
+            case "set_asset_property":
+                return StrideAssetOperations.SetAssetProperty(session, GetRequiredString(request.Arguments, "url"), GetRequiredString(request.Arguments, "propertyPath"), GetRequiredValue(request.Arguments, "value"));
+            case "set_model_material":
+                return StrideAssetOperations.SetModelMaterial(session, GetRequiredString(request.Arguments, "modelUrl"), GetRequiredString(request.Arguments, "slot"), GetRequiredString(request.Arguments, "materialUrl"));
+            case "move_asset":
+                return StrideAssetOperations.MoveAsset(session, GetRequiredString(request.Arguments, "url"), GetOptionalString(request.Arguments, "folder"), GetOptionalString(request.Arguments, "newName"));
+            case "duplicate_asset":
+                return StrideAssetOperations.DuplicateAsset(session, GetRequiredString(request.Arguments, "url"), GetRequiredString(request.Arguments, "newName"), GetOptionalString(request.Arguments, "folder"));
+            case "get_asset_dependencies":
+                return StrideAssetOperations.GetAssetDependencies(session, GetRequiredString(request.Arguments, "url"));
+            case "create_scene":
+                return StrideAssetOperations.CreateScene(session, GetRequiredString(request.Arguments, "name"), GetOptionalString(request.Arguments, "folder"));
+            case "undo":
+                return StrideAssetOperations.Undo(session, redo: false);
+            case "redo":
+                return StrideAssetOperations.Undo(session, redo: true);
+            case "get_component_properties":
+                return StrideSceneOperations.GetComponentProperties(GetRequiredString(request.Arguments, "entityName"), GetRequiredString(request.Arguments, "componentType"));
+            case "set_entity_material":
+                return StrideSceneOperations.SetEntityMaterial(session, GetRequiredString(request.Arguments, "entityName"), (int)(GetOptionalFloat(request.Arguments, "index") ?? 0), GetOptionalString(request.Arguments, "materialUrl"));
+            case "set_entity_parent":
+                return StrideSceneOperations.SetParent(GetRequiredString(request.Arguments, "entityName"), GetOptionalString(request.Arguments, "parentName"));
+            case "duplicate_entity":
+                return StrideSceneOperations.DuplicateEntity(session, GetRequiredString(request.Arguments, "entityName"), GetRequiredString(request.Arguments, "newName"));
+            case "create_prefab":
+                return StrideSceneOperations.CreatePrefab(session, GetRequiredString(request.Arguments, "entityName"), GetRequiredString(request.Arguments, "name"), GetOptionalString(request.Arguments, "folder"));
+            case "instantiate_prefab":
+                return StrideSceneOperations.InstantiatePrefab(session, GetRequiredString(request.Arguments, "prefabUrl"), GetOptionalString(request.Arguments, "parentName"));
+            case "read_logs":
+                return StrideEditorFeedback.ReadLogs((int)(GetOptionalFloat(request.Arguments, "limit") ?? 100), GetOptionalString(request.Arguments, "minimumLevel"));
+            case "capture_screenshot":
+                return StrideEditorFeedback.CaptureScreenshot();
+            case "stop_game":
+                return StrideEditorFeedback.StopGame();
             default:
                 throw new InvalidOperationException($"Unsupported bridge operation '{request.Operation}'.");
         }
@@ -308,7 +386,8 @@ public sealed class McpEditorPlugin : AssetsPlugin
     private static bool RequiresSceneChangeApproval(string operation) =>
         operation is "create_entity" or "rename_entity" or "set_entity_transform" or
             "add_component" or "set_component_property" or "remove_component" or
-            "delete_entity" or "create_material" or "assign_texture";
+            "delete_entity" or "create_material" or "assign_texture" or
+            "import_asset" or "set_asset_property" or "set_model_material" or "move_asset" or "duplicate_asset" or "create_scene" or "undo" or "redo" or "set_entity_material" or "set_entity_parent" or "duplicate_entity" or "create_prefab" or "instantiate_prefab" or "capture_screenshot";
 
     private static string DescribeSceneChange(BridgeRequest request)
     {
@@ -368,6 +447,7 @@ public sealed class McpEditorPlugin : AssetsPlugin
     protected override void SessionDisposed(SessionViewModel session)
     {
         _session = null;
+        StrideEditorFeedback.Shutdown();
         _shutdown?.Cancel();
         _listener?.Stop();
         _shutdown?.Dispose();

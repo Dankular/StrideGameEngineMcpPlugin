@@ -39,6 +39,19 @@ over searching the plugin source or asking the user to write C#.
 | Save | `save_scene` | Saves every unsaved change in the session. |
 | Create a material | `create_material` | Name; optional folder and diffuse texture URL. |
 | Texture a material | `assign_texture` | URLs from `list_assets`; replaces the chosen slot. |
+| Imports a texture, model, sound or other file. | `import_asset` | File path; optional folder. |
+| Reads or sets asset properties. | `get_asset_properties / set_asset_property` | URL; member path and value. |
+| Puts a material on a model asset or one entity. | `set_model_material / set_entity_material` | Model URL or entity, slot, material URL. |
+| Reads component property values. | `get_component_properties` | Entity and component type. |
+| Moves, renames, copies or deletes assets. | `move_asset / duplicate_asset / delete_asset` | URL. Delete refuses assets still in use. |
+| Lists references in both directions. | `get_asset_dependencies` | URL. |
+| Creates a scene; opens an asset editor. | `create_scene / open_asset` | Name or URL. |
+| Re-parents or copies an entity with its children. | `set_entity_parent / duplicate_entity` | Entity names. |
+| Makes and places prefabs. | `create_prefab / instantiate_prefab` | Entity name or prefab URL. |
+| Steps through editor history. | `undo / redo` | None. |
+| Reads recent editor and game log messages. | `read_logs` | Optional limit and level. |
+| Returns an image of the Game Studio window. | `capture_screenshot` | None. |
+| Starts and stops the last built game. | `run_game / stop_game` | Optional configuration. |
 | Build the game | `build_game` | `configuration`: `Debug` (default) or `Release`; builds the current project's selected `.csproj`. |
 | Run advanced editor automation | `execute_script` | C# string `script`; use only when dedicated tools cannot accomplish the requested task. |
 
@@ -57,8 +70,8 @@ over searching the plugin source or asking the user to write C#.
 6. JSON vectors use `{"x": 0, "y": 0, "z": 0}`. Quaternion properties use
    `{"x": 0, "y": 0, "z": 0, "w": 1}`.
 7. Scene changes are undoable in Stride where supported, but remain unsaved
-   until `save_scene` or a save in Game Studio. There is no dedicated
-   model-material assignment, texture import, or game-run tool.
+   until `save_scene` or a save in Game Studio. To assign an asset to a
+   component property, pass `{"asset": "url"}` as the value.
 
 Every dedicated scene mutation displays its operation details in Game Studio
 and requires the user to approve it. Do not claim that an operation succeeded

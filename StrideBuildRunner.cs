@@ -134,6 +134,25 @@ internal static class StrideBuildRunner
         };
     }
 
+    /// <summary>The newest built game executable beside the game project or its platform projects.</summary>
+    public static string FindExecutable(StrideBuildTarget target)
+    {
+        string root = Path.GetDirectoryName(Path.GetDirectoryName(target.ProjectFile))!;
+        string baseName = Path.GetFileNameWithoutExtension(target.ProjectFile);
+        if (baseName.EndsWith(".Game", StringComparison.OrdinalIgnoreCase))
+            baseName = baseName[..^5];
+        string marker = $"{Path.DirectorySeparatorChar}{target.Configuration}{Path.DirectorySeparatorChar}";
+
+        string? executable = Directory.EnumerateFiles(root, $"{baseName}*.exe", SearchOption.AllDirectories)
+            .Where(path => path.Contains(marker, StringComparison.OrdinalIgnoreCase) &&
+                           path.Contains($"{Path.DirectorySeparatorChar}Bin{Path.DirectorySeparatorChar}", StringComparison.OrdinalIgnoreCase) &&
+                           File.Exists(Path.ChangeExtension(path, ".runtimeconfig.json")))
+            .OrderByDescending(File.GetLastWriteTimeUtc)
+            .FirstOrDefault();
+        return executable ?? throw new InvalidOperationException(
+            $"No built {target.Configuration} executable was found under '{root}'. Call build_game first.");
+    }
+
     private static string NormalizeConfiguration(string configuration) =>
         string.Equals(configuration, "Release", StringComparison.OrdinalIgnoreCase) ? "Release" : "Debug";
 

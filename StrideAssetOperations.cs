@@ -14,12 +14,13 @@ using Stride.Core.Mathematics;
 using Stride.Core.Presentation.Services;
 using Stride.Core.Serialization;
 using Stride.Graphics;
+using Stride.Rendering;
 using Stride.Rendering.Materials;
 using Stride.Rendering.Materials.ComputeColors;
 
 namespace StrideMcpPlugin.Editor;
 
-internal static class StrideAssetOperations
+internal static partial class StrideAssetOperations
 {
     private const string Slots = "diffuse, normal, glossiness, metalness, emissive";
 
@@ -110,15 +111,21 @@ internal static class StrideAssetOperations
     private static AssetViewModel FindTexture(SessionViewModel session, string url) =>
         FindAsset(session, url, typeof(TextureAsset));
 
-    private static AssetViewModel FindAsset(SessionViewModel session, string url, Type assetType)
+    public static AssetViewModel FindAsset(SessionViewModel session, string url, Type? assetType = null)
     {
         AssetViewModel asset = session.AllAssets.FirstOrDefault(candidate =>
                 string.Equals(candidate.Url, url, StringComparison.OrdinalIgnoreCase))
             ?? throw new InvalidOperationException($"No asset with URL '{url}'. Use list_assets to find it.");
-        if (!assetType.IsAssignableFrom(asset.AssetType))
+        if (assetType is not null && !assetType.IsAssignableFrom(asset.AssetType))
             throw new InvalidOperationException(
                 $"Asset '{url}' is a {asset.AssetType.Name}, not a {assetType.Name}.");
         return asset;
+    }
+
+    public static Material MaterialReference(SessionViewModel session, string url)
+    {
+        AssetViewModel asset = FindAsset(session, url, typeof(MaterialAsset));
+        return AttachedReferenceManager.CreateProxyObject<Material>(asset.Id, asset.Url);
     }
 
     private static Texture TextureReference(AssetViewModel texture) =>

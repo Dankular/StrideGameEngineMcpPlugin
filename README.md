@@ -30,6 +30,19 @@ The `stride` MCP server exposes the following tools:
 | `save_scene` | Saves all unsaved changes in the Game Studio session. | None. |
 | `create_material` | Creates a material asset. | Name; optional folder and diffuse texture URL. |
 | `assign_texture` | Assigns a texture asset to a material slot. | Material URL, texture URL, slot: diffuse, normal, glossiness, metalness or emissive. |
+| `import_asset` | Imports a texture, model, sound or other file. | File path; optional folder. |
+| `get_asset_properties / set_asset_property` | Reads or sets asset properties. | URL; member path and value. |
+| `set_model_material / set_entity_material` | Puts a material on a model asset or one entity. | Model URL or entity, slot, material URL. |
+| `get_component_properties` | Reads component property values. | Entity and component type. |
+| `move_asset / duplicate_asset / delete_asset` | Moves, renames, copies or deletes assets. | URL. Delete refuses assets still in use. |
+| `get_asset_dependencies` | Lists references in both directions. | URL. |
+| `create_scene / open_asset` | Creates a scene; opens an asset editor. | Name or URL. |
+| `set_entity_parent / duplicate_entity` | Re-parents or copies an entity with its children. | Entity names. |
+| `create_prefab / instantiate_prefab` | Makes and places prefabs. | Entity name or prefab URL. |
+| `undo / redo` | Steps through editor history. | None. |
+| `read_logs` | Reads recent editor and game log messages. | Optional limit and level. |
+| `capture_screenshot` | Returns an image of the Game Studio window. | None. |
+| `run_game / stop_game` | Starts and stops the last built game. | Optional configuration. |
 | `build_game` | Runs `dotnet build` for the current Stride project. | `configuration`: `Debug` or `Release` (default `Debug`). Returns exit code and build output; times out after 10 minutes. |
 | `execute_script` | Compiles and runs C# inside Game Studio with access to `Session`. | C# `script` up to 128 KiB. Arbitrary code; see security warning below. |
 
@@ -64,8 +77,8 @@ The editor bridge listens only on `127.0.0.1:9877`. The port differs from the
 common Blender MCP port so both integrations can run at the same time.
 
 Asset edits remain unsaved until `save_scene` or a save in Game Studio.
-Save before building if the build must include those changes. There is no dedicated model-material assignment, texture import, or
-game-run tool yet.
+Save before building if the build must include those changes. To assign an asset to a component property, pass `{"asset": "url"}` as the
+value. These tools have been compiled but not yet exercised inside Game Studio.
 
 ## Build
 

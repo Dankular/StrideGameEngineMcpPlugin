@@ -137,7 +137,7 @@ public sealed class StrideTools(StrideBridgeClient bridge)
         [Description("Exact entity name in the focused scene.")] string entityName,
         [Description("Component short or fully qualified type name.")] string componentType,
         [Description("Public writable property name.")] string propertyName,
-        [Description("JSON value to convert to the property's type.")] JsonElement value,
+        [Description("JSON value to convert to the property type. Reference an asset with {\"asset\":\"url\"}.")] JsonElement value,
         CancellationToken cancellationToken = default)
     {
         JsonElement result = await bridge.SendAsync(
