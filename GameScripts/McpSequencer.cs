@@ -8,7 +8,8 @@ namespace McpScripts;
 
 /// <summary>
 /// A cutscene timeline held as JSON. {"time":0,"camera":"Wide"} cuts to that entity's camera;
-/// {"time":2,"entity":"Door","component":"McpKeyframeAnimator","set":{"Playing":true}} sets script properties.
+/// {"time":2,"entity":"Door","component":"McpKeyframeAnimator","set":{"Playing":true}} sets script properties;
+/// {"time":3,"entity":"Speaker","component":"AudioEmitterComponent","play":"Boom"} plays an emitter's sound.
 /// Give every cutscene camera the same camera slot.
 /// </summary>
 public class McpSequencer : SyncScript
@@ -56,6 +57,20 @@ public class McpSequencer : SyncScript
             string componentName = item.GetProperty("component").GetString();
             var component = Find(entityName).Components.FirstOrDefault(c => c.GetType().Name == componentName)
                 ?? throw new InvalidOperationException($"'{entityName}' has no {componentName}.");
+            if (item.TryGetProperty("play", out var soundName))
+            {
+                // Reflection keeps Stride.Audio optional: emitter["name"].Play().
+                var indexer = component.GetType().GetProperty("Item", new[] { typeof(string) })
+                    ?? throw new InvalidOperationException($"{componentName} has no named sounds.");
+                string sound = soundName.GetString();
+                events.Add((at, () =>
+                {
+                    object controller = indexer.GetValue(component, new object[] { sound });
+                    controller.GetType().GetMethod("Play", Type.EmptyTypes).Invoke(controller, null);
+                }));
+                continue;
+            }
+
             foreach (var setting in item.GetProperty("set").EnumerateObject())
             {
                 var property = component.GetType().GetProperty(setting.Name)
